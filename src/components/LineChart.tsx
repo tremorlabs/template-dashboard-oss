@@ -51,7 +51,7 @@ const LegendItem = ({
     <li
       className={cx(
         // base
-        "group inline-flex flex-nowrap items-center gap-1.5 whitespace-nowrap rounded px-2 py-1 transition",
+        "group inline-flex flex-nowrap items-center gap-1.5 rounded-sm px-2 py-1 whitespace-nowrap transition",
         hasOnValueChange
           ? "bg-transpaent cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
           : "cursor-default",
@@ -72,7 +72,7 @@ const LegendItem = ({
       <p
         className={cx(
           // base
-          "truncate whitespace-nowrap text-xs",
+          "truncate text-xs whitespace-nowrap",
           // text color
           "text-gray-700 dark:text-gray-300",
           hasOnValueChange &&
@@ -120,7 +120,7 @@ const ScrollButton = ({ icon, onClick, disabled }: ScrollButtonProps) => {
       type="button"
       className={cx(
         // base
-        "group inline-flex size-5 items-center truncate rounded transition",
+        "group inline-flex size-5 items-center truncate rounded-sm transition",
         disabled
           ? "cursor-not-allowed text-gray-400 dark:text-gray-600"
           : "cursor-pointer text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-50",
@@ -262,7 +262,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
           "flex h-full",
           enableLegendSlider
             ? hasScroll?.right || hasScroll?.left
-              ? "snap-mandatory items-center overflow-auto pl-4 pr-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              ? "snap-mandatory scrollbar-none items-center overflow-auto pr-12 pl-4 [&::-webkit-scrollbar]:hidden"
               : ""
             : "flex-wrap",
         )}
@@ -282,7 +282,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
           <div
             className={cx(
               // base
-              "absolute bottom-0 right-0 top-0 flex h-full items-center justify-center pr-1",
+              "absolute top-0 right-0 bottom-0 flex h-full items-center justify-center pr-1",
               // background color
               "bg-white dark:bg-gray-950",
             )}
@@ -363,7 +363,7 @@ const ChartTooltipRow = ({ value, name, color }: ChartTooltipRowProps) => (
       <p
         className={cx(
           // commmon
-          "whitespace-nowrap text-right",
+          "text-right whitespace-nowrap",
           // text color
           "text-gray-700 dark:text-gray-300",
         )}
@@ -374,7 +374,7 @@ const ChartTooltipRow = ({ value, name, color }: ChartTooltipRowProps) => (
     <p
       className={cx(
         // base
-        "whitespace-nowrap text-right font-medium tabular-nums",
+        "text-right font-medium whitespace-nowrap tabular-nums",
         // text color
         "text-gray-900 dark:text-gray-50",
       )}
@@ -597,6 +597,10 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
         <ResponsiveContainer>
           <RechartsLineChart
             data={data}
+            // recharts 3 enables its keyboard layer by default: focusing the
+            // chart, for example by clicking a legend item, opens the tooltip on
+            // the first data point. Keep the recharts 2 behaviour.
+            accessibilityLayer={false}
             onClick={
               hasOnValueChange && (activeLegend || activeDot)
                 ? () => {
@@ -625,7 +629,12 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
               hide={!showXAxis}
               dataKey={index}
               interval={startEndOnly ? "preserveStartEnd" : intervalType}
-              tick={{ transform: "translate(0, 6)" }}
+              // recharts 3 renders tick labels outside the axis group, so the
+              // text classes have to be set on the ticks as well
+              tick={{
+                transform: "translate(0, 6)",
+                className: "text-xs fill-gray-500 dark:fill-gray-500",
+              }}
               ticks={
                 startEndOnly
                   ? [data[0][index], data[data.length - 1][index]]
@@ -647,6 +656,9 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
                 <Label
                   position="insideBottom"
                   offset={-20}
+                  // recharts 3 applies its default fill as an inline style, which
+                  // overrides the fill classes unless the prop is emptied
+                  fill=""
                   className="fill-gray-800 text-sm font-medium dark:fill-gray-200"
                 >
                   {xAxisLabel}
@@ -660,7 +672,10 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
               tickLine={false}
               type="number"
               domain={yAxisDomain as AxisDomain}
-              tick={{ transform: "translate(-3, 0)" }}
+              tick={{
+                transform: "translate(-3, 0)",
+                className: "text-xs fill-gray-500 dark:fill-gray-500",
+              }}
               fill=""
               stroke=""
               className={cx(
@@ -678,6 +693,7 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
                   style={{ textAnchor: "middle" }}
                   angle={-90}
                   offset={-15}
+                  fill=""
                   className="fill-gray-800 text-sm font-medium dark:fill-gray-200"
                 >
                   {yAxisLabel}
@@ -697,7 +713,7 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
                     <OverviewChartTooltip
                       active={active}
                       payload={payload}
-                      label={label}
+                      label={label as string}
                       valueFormatter={valueFormatter}
                       categoryColors={categoryColors}
                     />
@@ -709,6 +725,9 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
             />
             {showLegend ? (
               <RechartsLegend
+                // recharts 3 sorts legend items by name by default; keep the order
+                // of `categories`
+                itemSorter={null}
                 verticalAlign="top"
                 height={legendHeight}
                 content={({ payload }) =>
@@ -846,6 +865,9 @@ const LineChart = React.forwardRef<HTMLDivElement, LineChartProps>(
                     fill="transparent"
                     legendType="none"
                     tooltipType="none"
+                    // recharts 3 draws the default active dot of this line on top of
+                    // the visible one, where it swallows the click
+                    activeDot={false}
                     strokeWidth={12}
                     connectNulls={connectNulls}
                     onClick={(props: any, event) => {

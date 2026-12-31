@@ -53,7 +53,7 @@ export default function RootLayout({
         className={`${inter.className} overflow-y-scroll scroll-auto antialiased selection:bg-indigo-100 selection:text-indigo-700 dark:bg-gray-950`}
         suppressHydrationWarning
       >
-        <div className="mx-auto max-w-screen-2xl">
+        <div className="mx-auto max-w-(--breakpoint-2xl)">
           <ThemeProvider defaultTheme="system" attribute="class">
             <Sidebar />
             <main className="lg:pl-72">{children}</main>
