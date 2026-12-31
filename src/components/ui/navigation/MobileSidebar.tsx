@@ -68,7 +68,7 @@ export default function MobileSidebar() {
           <Button
             variant="ghost"
             aria-label="open sidebar"
-            className="group flex items-center rounded-md p-2 text-sm font-medium hover:bg-gray-100 data-[state=open]:bg-gray-100 data-[state=open]:bg-gray-400/10 hover:dark:bg-gray-400/10"
+            className="group flex items-center rounded-md p-2 text-sm font-medium hover:bg-gray-100 data-[state=open]:bg-gray-100 data-[state=open]:bg-gray-400/10 dark:hover:bg-gray-400/10"
           >
             <RiMenuLine
               className="size-6 shrink-0 sm:size-5"
@@ -94,8 +94,8 @@ export default function MobileSidebar() {
                         className={cx(
                           isActive(item.href)
                             ? "text-indigo-600 dark:text-indigo-400"
-                            : "text-gray-600 hover:text-gray-900 dark:text-gray-400 hover:dark:text-gray-50",
-                          "flex items-center gap-x-2.5 rounded-md px-2 py-1.5 text-base font-medium transition hover:bg-gray-100 sm:text-sm hover:dark:bg-gray-900",
+                            : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50",
+                          "flex items-center gap-x-2.5 rounded-md px-2 py-1.5 text-base font-medium transition hover:bg-gray-100 sm:text-sm dark:hover:bg-gray-900",
                           focusRing,
                         )}
                       >
@@ -110,7 +110,7 @@ export default function MobileSidebar() {
                 ))}
               </ul>
               <div>
-                <span className="text-sm font-medium leading-6 text-gray-500 sm:text-xs">
+                <span className="text-sm leading-6 font-medium text-gray-500 sm:text-xs sm:leading-4">
                   Shortcuts
                 </span>
                 <ul aria-label="shortcuts" role="list" className="space-y-0.5">
@@ -121,8 +121,8 @@ export default function MobileSidebar() {
                         className={cx(
                           pathname === item.href || pathname.includes(item.href)
                             ? "text-indigo-600 dark:text-indigo-400"
-                            : "text-gray-700 hover:text-gray-900 dark:text-gray-400 hover:dark:text-gray-50",
-                          "flex items-center gap-x-2.5 rounded-md px-2 py-1.5 font-medium transition hover:bg-gray-100 sm:text-sm hover:dark:bg-gray-900",
+                            : "text-gray-700 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50",
+                          "flex items-center gap-x-2.5 rounded-md px-2 py-1.5 font-medium transition hover:bg-gray-100 sm:text-sm dark:hover:bg-gray-900",
                           focusRing,
                         )}
                       >
